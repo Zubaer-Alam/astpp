@@ -384,17 +384,13 @@
                      <?php
                         if (($logintype == 0 || $logintype == 3) && $accountdata['paypal_permission'] == 0) {
                             ?>
-                     <input class="btn btn-success search_generate_bar" name="Paynow"
-                        id="Paynow" value="Pay With Paypal" type="button"
-                        onclick="return payment(); "> <input id="ok"
+                     <!-- PayPal checkout is disabled in this deployment. --> <input id="ok"
                         class="btn btn-secondary ml-2" type="button" value="Cancel"
                         onclick="window.history.back();" ; name="action">
                      <?php } } ?>
                      <?php  if ($logintype == 1 || $logintype == 5 ) { ?>
                       <?php if( (Common_model::$global_config['system_config']['paypal_status'] == '0')){ ?>
-                     <input class="btn btn-success search_generate_bar" name="Paynow"
-                        id="Paynow" value="Pay With Paypal" type="button"
-                        onclick="return payment(); "> <input
+                     <!-- PayPal checkout is disabled in this deployment. --> <input
                         class="btn btn-success search_generate_bar" name="action"
                         name="save" id="save" value="Pay Now" type="button"
                         onclick="return admin_pay(); ">
@@ -430,9 +426,7 @@
                      type="hidden" readonly name="country" value="USA"> <input
                      type="hidden" readonly name="quantity" value="1"> <input
                      type="hidden" readonly name="rm" value="2"> <input
-                     type="hidden" readonly name="no_shipping" value="1"> <input
-                     type="hidden" readonly name="PHPSESSID"
-                     value="<?=session_id(); ?>"> <input type="hidden" readonly
+                     type="hidden" readonly name="no_shipping" value="1"> <input type="hidden" readonly
                      name="currency_code" value="<?php echo $to_currency ?>"> <input
                      type="hidden" readonly name="notify_url"
                      value="<?=$notify_url?>"> <input type="hidden" readonly
@@ -459,7 +453,8 @@
 </section>
 </div>
 <script>
-   function payment(){ 
+   function payment(){
+     return false; // PayPal checkout is disabled. 
      var text =document.getElementById('amount').value;
      var amount =document.getElementById('new_amount').value;
      var description =document.getElementById('description').value;

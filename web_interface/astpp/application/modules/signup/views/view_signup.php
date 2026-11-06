@@ -62,7 +62,7 @@ if (isset($invoiceconf['website_title']) && $invoiceconf['website_title'] != '')
 								rel="stylesheet" type="text/css">
 
 								<link
-									href="https://fonts.googleapis.com/css?family=Montserrat:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i"
+									href="<?php echo base_url(); ?>assets/fonts/webfonts/fonts.css"
 									rel="stylesheet">
 
 									<script
@@ -207,18 +207,6 @@ function isNumberKey(evt){
 									<noscript>
 										<div id="noscript-warning"><?php echo gettext("ASTPP work best with JavaScript enabled"); ?></div>
 									</noscript>
-
-									</script>
-									<script src='https://www.google.com/recaptcha/api.js'></script>
-
-									<script>
-            function onSubmit(token) {
-				
-                $("#customer_form").submit();
-                return true;
-            }
-			 
-        </script>
 
 </head>
 <? extend('master.php') ?>

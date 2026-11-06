@@ -347,6 +347,11 @@ class invoice {
 	}
 
 	function update_balance($amount, $accountid, $payment_type,$invoice_type) {
+		// amount and id are concatenated into SQL - numbers only (decimal(20,5))
+		// Keep exact imported decimal strings; converting them to float loses opening-balance precision.
+		$amount = is_float($amount) ? sprintf('%.5F', $amount) : (string) $amount;
+		if (!preg_match('/^[+-]?\d+(?:\.\d+)?$/D', $amount)) return false;
+		$accountid = (int) $accountid;
 		if($invoice_type == 'credit'){
 			  $query = "update accounts set balance =  IF(posttoexternal=1,balance-" . $amount . ",balance+" . $amount . ") where id ='" . $accountid . "'"; 
 			return $this->CI->db->query ( $query );

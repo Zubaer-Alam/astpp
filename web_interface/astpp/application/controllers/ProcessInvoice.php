@@ -32,13 +32,17 @@ class ProcessInvoice extends MX_Controller
 	public $EndDate = "";
 	public $fp = "";
 
-	function __construct()
-	{
-		parent::__construct();
-		$this->load->model("db_model");
-		$this->load->library("astpp/common");
-		$this->load->library("astpp/order");
-		$this->load->model("common_model");
+    function __construct()
+    {
+        parent::__construct();
+        // Cron controller: only reachable from this server (CLI, or wget from cron_settings)
+        if (! astpp_internal_request ()) {
+        	astpp_not_found ();
+        }
+        $this->load->model("db_model");
+        $this->load->library("astpp/common");
+        $this->load->library("astpp/order");
+	$this->load->model("common_model");
 
 
 		error_reporting("E_ALL");

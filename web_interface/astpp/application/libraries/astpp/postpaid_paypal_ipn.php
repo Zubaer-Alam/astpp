@@ -6,7 +6,7 @@ if (! defined('BASEPATH')) {
 
 /**
  * PayPal IPN handler for postpaid dashboard settle/top-up.
- * Use login/postpaid_settle_paypal_ipn so no customer-session redirect runs.
+ * Retained as a reference; ASTPP PayPal controller routes are disabled in this deployment.
  */
 class postpaid_paypal_ipn
 {

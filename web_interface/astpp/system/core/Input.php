@@ -466,7 +466,7 @@ class CI_Input {
 		{
 			foreach ($_POST as $key => $val)
 			{
-				$_POST[$this->_clean_input_keys($key)] = $this->_clean_input_data($val);
+				$_POST[$this->_clean_input_keys($key)] = $this->_clean_input_data($val, $key);
 			}
 		}
 
@@ -513,14 +513,21 @@ class CI_Input {
 	 * @param	string
 	 * @return	string
 	 */
-	function _clean_input_data($str)
+	function _clean_input_data($str, $field = '')
 	{
+		// Passwords are opaque: reject unsafe encoding rather than rewriting a credential.
+		if (in_array($field, array('password', 'fs_password', 'old_password', 'new_password', 'confirm_password'), true) && is_string($str)) {
+			if (strpos($str, "\0") !== false || preg_match('//u', $str) !== 1) {
+				show_error('Invalid password input.', 400);
+			}
+			return $str;
+		}
 		if (is_array($str))
 		{
 			$new_array = array();
 			foreach ($str as $key => $val)
 			{
-				$new_array[$this->_clean_input_keys($key)] = $this->_clean_input_data($val);
+				$new_array[$this->_clean_input_keys($key)] = $this->_clean_input_data($val, $key);
 			}
 			return $new_array;
 		}

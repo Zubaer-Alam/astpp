@@ -75,7 +75,7 @@ class Accounts_form extends common
         if ($pin_generate == 0) {
             $numberlength = common_model::$global_config['system_config']['pinlength'];
             $numberlength = ($numberlength < 6) ? 6 : common_model::$global_config['system_config']['pinlength'];
-            $pin_number = rand(pow(10, $numberlength - 1), pow(10, $numberlength) - 1);
+            $pin_number = random_int((int) pow(10, $numberlength - 1), (int) pow(10, $numberlength) - 1);
         }
         $account_val = 'accounts.number';
         $cps = Common_model::$global_config['system_config']['cps'];
@@ -292,10 +292,12 @@ class Accounts_form extends common
                     'id' => 'password_show',
                     'onmouseover' => 'seetext(password_show)',
                     'onmouseout' => 'hidepassword(password_show)',
+                    'placeholder' => gettext('unchanged'),
+                    'autocomplete' => 'new-password',
                     'size' => '20',
                     'class' => "text field medium"
                 ),
-                $this->CI->common->edit_password_rules('accounts', $id, 'password', 'required|notMatch[number]'),
+                '', // empty keeps the stored password; rule in libraries/astpp/password_policy.php
                 'tOOL TIP',
                 ''
             );
@@ -1694,10 +1696,12 @@ class Accounts_form extends common
                     'id' => 'password_show',
                     'onmouseover' => 'seetext(password_show)',
                     'onmouseout' => 'hidepassword(password_show)',
+                    'placeholder' => gettext('unchanged'),
+                    'autocomplete' => 'new-password',
                     'size' => '20',
                     'class' => "text field medium"
                 ),
-                $this->CI->common->edit_password_rules('accounts', $id, 'password', 'required|notMatch[number]'),
+                '', // empty keeps the stored password; rule in libraries/astpp/password_policy.php
                 'tOOL TIP',
                 ''
             );
@@ -2358,10 +2362,12 @@ class Accounts_form extends common
                     'id' => 'password_show',
                     'onmouseover' => 'seetext(password_show)',
                     'onmouseout' => 'hidepassword(password_show)',
+                    'placeholder' => gettext('unchanged'),
+                    'autocomplete' => 'new-password',
                     'size' => '20',
                     'class' => "text field medium"
                 ),
-                $this->CI->common->edit_password_rules('accounts', $id, 'password', 'required|notMatch[number]'),
+                '', // empty keeps the stored password; rule in libraries/astpp/password_policy.php
                 'tOOL TIP',
                 ''
             );

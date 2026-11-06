@@ -120,7 +120,7 @@ class Freeswitch_form extends common
         $val = $id > 0 ? 'sip_devices.username.' . $id : 'sip_devices.username';
         $uname_user = $this->CI->common->find_uniq_rendno('10', '', '');
         $digits = 5;
-        $random_password = rand(pow(10, $digits - 1), pow(10, $digits) - 1);
+        $random_password = random_int((int) pow(10, $digits - 1), (int) pow(10, $digits) - 1);
         $password = $this->CI->common->generate_password();
         if ($id > 0) {
             $password_field = array(
@@ -133,7 +133,7 @@ class Freeswitch_form extends common
                     'value' => $password,
                     'class' => "text field medium"
                 ),
-                $this->CI->common->edit_password_rules('sip_devices', $id, 'fs_password', 'trim|required|xss_clean'),
+                $this->CI->common->edit_password_rules('sip_devices', $id, 'fs_password', 'required'),
                 'tOOL TIP',
                 'Please Enter Password',
                 '<i style="cursor:pointer; font-size: 17px; position:absolute; right:20px; bottom: 7px;" title="Reset Password" class="change_pass align-self-end text-success fa fa-refresh" ></i>'
@@ -165,7 +165,7 @@ class Freeswitch_form extends common
                     'value' => $password,
                     'class' => "text field medium"
                 ),
-                'trim|required|xss_clean',
+                'required',
                 'tOOL TIP',
                 'Please Enter Password',
                 '<i style="cursor:pointer; font-size: 17px; position:absolute; right:20px; bottom: 7px;" title="Reset Password" class="change_pass align-self-end text-success fa fa-refresh" ></i>'
@@ -2710,7 +2710,7 @@ class Freeswitch_form extends common
         $val = $id > 0 ? 'sip_devices.username.' . $id : 'sip_devices.username';
         $uname_user = $this->CI->common->find_uniq_rendno('10', '', '');
         $digits = 5;
-        $random_password = rand(pow(10, $digits - 1), pow(10, $digits) - 1);
+        $random_password = random_int((int) pow(10, $digits - 1), (int) pow(10, $digits) - 1);
         $password = $this->CI->common->generate_password();
         if ($id > 0) {
             $password_field = array(
@@ -2723,7 +2723,7 @@ class Freeswitch_form extends common
                     'value' => $password,
                     'class' => "text field medium"
                 ),
-                $this->CI->common->edit_password_rules('sip_devices', $id, 'fs_password', 'trim|required|xss_clean'),
+                $this->CI->common->edit_password_rules('sip_devices', $id, 'fs_password', 'required'),
                 'tOOL TIP',
                 'Please Enter Password',
                 '<i style="cursor:pointer; font-size: 17px; position:absolute; right:20px; bottom: 7px;" title="Reset Password" class="change_pass align-self-end text-success fa fa-refresh" ></i>'
@@ -2755,7 +2755,7 @@ class Freeswitch_form extends common
                     'value' => $password,
                     'class' => "text field medium"
                 ),
-                'trim|required|xss_clean',
+                'required',
                 'tOOL TIP',
                 'Please Enter Password',
                 '<i style="cursor:pointer; font-size: 17px; position:absolute; right:20px; bottom: 7px;" title="Reset Password" class="change_pass align-self-end text-success fa fa-refresh" ></i>'
