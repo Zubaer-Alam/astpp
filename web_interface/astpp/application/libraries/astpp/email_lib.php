@@ -228,6 +228,8 @@ class email_lib {
 					break;
 			}
 		}
+		$this->CI->common->email_account_tags($this->subject, $this->message,
+			isset($templateinfo['username']) ? $templateinfo['username'] : null, $templateinfo);
 	}
 
 	function mail_history($attachment) {

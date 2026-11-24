@@ -111,7 +111,7 @@ class User extends MX_Controller
                 $json_data[$i]['accountid'] = $data['accountid'];
                 $json_data[$i]['credit'] = $this->common_model->calculate_currency($data['credit'], '', '', true, false);
                 $json_data[$i]['payment_date'] = date('Y-m-d H:i:s', strtotime($data['payment_date']) + $gmtoffset);
-                $json_data[$i]['notes'] = $data['notes'];
+                $json_data[$i]['notes'] = $this->common->payment_note_html($data['transaction_details']);
                 $i ++;
             }
         }
@@ -1008,7 +1008,8 @@ function user_refill_report_json()
                 $this->common->convert_to_currency_account("", "", $display_amount),
                 $value['payment_method'],
                 $value['transaction_id'],
-                $description
+                $description,
+                $this->common->payment_note_html($value['transaction_details'])
             )
         );
     }

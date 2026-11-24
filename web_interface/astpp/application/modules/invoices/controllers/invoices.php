@@ -560,8 +560,8 @@ class Invoices extends MX_Controller
                 $payment_details_data = $this->db->get()->result_array();
 
                 $data['invoicetax_details_data'] = $invoicetax_details_data;
-                $data['invoice_details_data'] = $invoice_details_data;
-                $data['payment_details_data'] = $payment_details_data;
+                $data['invoice_details_data'] = $this->common->payment_notes_for_rows($invoice_details_data, $invoicedata->accountid);
+                $data['payment_details_data'] = $this->common->payment_notes_for_rows($payment_details_data, $invoicedata->accountid);
             }
 
             ob_start();
@@ -1661,6 +1661,7 @@ class Invoices extends MX_Controller
     {
         $response_arr = $_POST;
         if (! empty($response_arr)) {
+            $response_arr['notes'] = $this->common->payment_note_input(isset($response_arr['item_name']) ? $response_arr['item_name'] : '');
 
             $amount = $response_arr['amount'];
             $description = $response_arr['item_name'];

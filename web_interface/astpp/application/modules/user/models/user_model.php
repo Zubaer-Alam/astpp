@@ -430,27 +430,12 @@ class user_model extends CI_Model
     function user_dashboard_recent_recharge_info()
     {
         $accountinfo = $this->session->userdata('accountinfo');
-        $userlevel_logintype = $this->session->userdata('userlevel_logintype');
-
-        $where_arr = array(
-            'payment_by' => - 1
-        );
-        if ($userlevel_logintype == 1) {
-            $where_arr = array(
-                'payment_by' => $accountinfo['id']
-            );
+        if (!in_array((string) $accountinfo['type'], array('-1', '2'), true)) {
+            $field = in_array((string) $accountinfo['type'], array('1', '5'), true) ? 'reseller_id' : 'accountid';
+            $this->db->where($field, $accountinfo['id']);
         }
-        if ($userlevel_logintype == 0 || $userlevel_logintype == 3) {
-            $where_arr = array(
-                'accountid' => $accountinfo['id']
-            );
-        }
-        $this->db->where($where_arr);
-        $this->db->select('id,accountid,credit,payment_date,notes');
-        $this->db->from('payments');
-        $this->db->limit(10);
-        $this->db->order_by('payment_date', 'desc');
-        return $this->db->get();
+        return $this->db->select('id,accountid,actual_amount AS credit,date AS payment_date,transaction_details')
+            ->from('payment_transaction')->limit(10)->order_by('date', 'desc')->get();
     }
 
     function get_user_rates_list($flag, $start = 0, $limit = 0)

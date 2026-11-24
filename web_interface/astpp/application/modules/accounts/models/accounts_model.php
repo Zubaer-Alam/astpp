@@ -241,6 +241,7 @@ class Accounts_model extends CI_Model
                 "price" => $data['credit'],
                 "payment_by" => "Manual",
                 "payment_method" => "Manual",
+                "notes" => $this->common->payment_note_input(isset($data['notes']) ? $data['notes'] : ''),
                 "order_item_id" => 0,
                 "charge_type" => $payment_type,
                 "description" => "Account has been " . $payment_type . " by " . $accountinfo['first_name'] . " '(' " . $accountinfo['number'] . " ')' ",

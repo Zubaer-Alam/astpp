@@ -333,6 +333,7 @@
 						?>
 					</td>
 					<td style="width: 42%; border-bottom: 1px solid #f5f5f5;"><?php echo $inv_data_value['description']; ?>
+                        <?php if ($this->common->payment_note($inv_data_value) !== '') { ?><br><?php echo $this->common->payment_note_html($inv_data_value); ?><?php } ?>
 					</td>
 					<td style="width: 15%; border-bottom: 1px solid #f5f5f5;">
 						<?php echo isset($inv_data_value['charge_type']) ? htmlspecialchars($inv_data_value['charge_type']) : ''; ?>
@@ -395,7 +396,7 @@
 						}
 						?>
 					</td>
-					<td style="width: 42%; border-bottom: 1px solid #f5f5f5;"><?php echo htmlspecialchars($pay_desc); ?></td>
+					<td style="width: 42%; border-bottom: 1px solid #f5f5f5;"><?php echo htmlspecialchars($pay_desc); ?><?php if ($this->common->payment_note($pay_data) !== '') { ?><br><?php echo $this->common->payment_note_html($pay_data); ?><?php } ?></td>
 					<td style="width: 15%; border-bottom: 1px solid #f5f5f5;"><?php echo isset($pay_data['charge_type']) ? htmlspecialchars($pay_data['charge_type']) : ''; ?></td>
 					<td style="width: 12%; border-bottom: 1px solid #f5f5f5;" class="text-right">&nbsp;</td>
 					<td style="width: 13%; border-bottom: 1px solid #f5f5f5;" class="text-right">

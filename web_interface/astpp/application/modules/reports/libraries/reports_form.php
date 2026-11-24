@@ -2468,7 +2468,8 @@ class Reports_form extends common
                 "",
                 "true",
                 "center"
-            )
+            ),
+            array(gettext('Notes'), '250', 'payment_notes', '', '', '', '', 'false', 'left')
         ));
         return $grid_field_arr;
     }
@@ -3685,7 +3686,7 @@ class Reports_form extends common
                 "center"
             ),
             array(
-                gettext("Note"),
+                gettext("Description"),
                 "325",
                 "description",
                 "",
@@ -3694,7 +3695,8 @@ class Reports_form extends common
                 "",
                 "true",
                 "center"
-            )
+            ),
+            array(gettext('Notes'), '250', 'payment_notes', '', '', '', '', 'false', 'left')
         ));
         return $grid_field_arr;
     }
