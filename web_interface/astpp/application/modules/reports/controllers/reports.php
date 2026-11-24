@@ -888,9 +888,10 @@ class Reports extends MX_Controller
                         $value['transaction_id'],
                         $payer_email,
                         $value['customer_ip'],
-                        $transaction_details['description'],
+                        (isset($transaction_details['description']) ? $transaction_details['description'] : $value['description']),
                         $reseller_name,
-                        "PAID"
+                        "PAID",
+                        $this->common->payment_note_html($value['transaction_details'])
                     )
                 );
             } else {
@@ -905,7 +906,8 @@ class Reports extends MX_Controller
                         $value['customer_ip'],
                         $value['description'],
                         $reseller_name,
-                        "PAID"
+                        "PAID",
+                        $this->common->payment_note_html($value['transaction_details'])
                     )
                 );
             }
@@ -939,7 +941,8 @@ class Reports extends MX_Controller
             gettext("Client IP"),
             gettext("Description"),
             gettext("Reseller"),
-            gettext("Status")
+            gettext("Status"),
+            gettext("Notes")
         );
         $query = $this->reports_model->get_refill_list(true, "", "", true);
 
@@ -975,9 +978,10 @@ class Reports extends MX_Controller
                     $row['transaction_id'],
                     $payeremail,
                     $row['customer_ip'],
-                    $transaction_details['description'],
+                    (isset($transaction_details['description']) ? $transaction_details['description'] : $row['description']),
                     $this->common->reseller_select_value('first_name,last_name,number', 'accounts', $row['reseller_id']),
-                    "PAID"
+                    "PAID",
+                    $this->common->payment_note_csv($row['transaction_details'])
                 );
             }
         }
@@ -1069,7 +1073,8 @@ class Reports extends MX_Controller
                         $value['date'],
                         $display_amount,
                         $value['payment_method'],
-                        $transaction_details['description']
+                        (isset($transaction_details['description']) ? $transaction_details['description'] : $value['description']),
+                        $this->common->payment_note_html($value['transaction_details'])
                     )
                 );
             } else {
@@ -1078,7 +1083,8 @@ class Reports extends MX_Controller
                         $value['date'],
                         $display_amount,
                         $value['payment_method'],
-                        $value['description']
+                        $value['description'],
+                        $this->common->payment_note_html($value['transaction_details'])
                     )
                 );
             }

@@ -1470,6 +1470,7 @@
     function customer_payment_save($id = '')
     {
         $post_array = $this->input->post();
+        $post_array['notes'] = $this->common->payment_note_input(isset($post_array['notes']) ? $post_array['notes'] : '');
         $accountinfo = $this->session->userdata('accountinfo');
         $reseller_id = $accountinfo['type'] == 1 ? $accountinfo['id'] : 0;
         if ($accountinfo['type'] == - 1) {
@@ -1506,6 +1507,7 @@
               $post_array['credit'] = $this->common_model->add_calculate_currency($credit, '', '', false, false);
               $response = $this->accounts_model->account_process_payment($post_array);
               $customer_info['refill_amount'] = $post_array['credit'];
+              $customer_info['notes'] = $post_array['notes'];
               if ($post_array['payment_type'] == 1) {
                 $customer_info['balance'] = $customer_info['balance'] - $customer_info['refill_amount'];
                 $this->common->mail_to_users('account_postcharge', $customer_info);

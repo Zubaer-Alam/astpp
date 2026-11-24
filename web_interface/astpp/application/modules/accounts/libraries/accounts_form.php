@@ -1384,7 +1384,7 @@ class Accounts_form extends common
                 'set_payment_type'
             ),
             array(
-                gettext('Note'),
+                gettext('Note (shown to customer)'),
                 'TEXTAREA',
                 array(
                     'name' => 'notes',

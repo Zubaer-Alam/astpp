@@ -1836,6 +1836,7 @@ class common {
 				$subject = str_replace("#NAME#", $accountinfo['first_name'] . " " . $accountinfo['last_name'], $subject);
 				$subject = str_replace("#COMPANY_NAME#", $company_name, $subject);	
 		}
+		$this->email_account_tags($subject, $message, isset($accountinfo['number']) ? $accountinfo['number'] : null, $accountinfo);
 			$account_id = (isset($accountinfo['last_id']) && $accountinfo['last_id'] != "") ? $accountinfo['last_id'] : $accountinfo['id'];
 
 			if ($type == 'schedule_report') {
@@ -3730,10 +3731,65 @@ class common {
 		}
 		 return $recording."  ".$action;
 	}
+
+	function payment_note_input($note) {
+		if (!is_string($note) || strpos($note, "\0") !== false || preg_match('//u', $note) !== 1) {
+			show_error('Please enter a valid payment note.', 400);
+			return '';
+		}
+		return $note;
+	}
+
+	function payment_note($details) {
+		if (is_string($details)) $details = json_decode($details, true);
+		return is_array($details) && isset($details['notes']) && is_string($details['notes']) ? $details['notes'] : '';
+	}
+
+	function payment_note_html($details) {
+		return nl2br(htmlspecialchars($this->payment_note($details), ENT_QUOTES, 'UTF-8'));
+	}
+
+	function payment_note_csv($details) {
+		$note = $this->payment_note($details);
+		return preg_match('/^[\s\x{FEFF}]*[=+@-]/u', $note) ? "'" . $note : $note;
+	}
+
+	function email_account_tags(&$subject, &$message, $number, $details) {
+		$note = $this->payment_note($details);
+		$subject_tags = array('#NOTES#' => preg_replace('/[\r\n]+/', ' ', $note));
+		$body_tags = array('#NOTES#' => $this->payment_note_html($details));
+		if (is_string($number) || is_int($number)) {
+			$subject_tags['#NUMBER#'] = (string) $number;
+			$body_tags['#NUMBER#'] = htmlspecialchars((string) $number, ENT_QUOTES, 'UTF-8');
+		}
+		// Replace together, after other tags, so note text is never treated as a template.
+		$subject = strtr($subject, $subject_tags);
+		$message = strtr($message, $body_tags);
+	}
+
+	function payment_notes_for_rows($rows, $accountid) {
+		$ids = array();
+		foreach ($rows as $row) {
+			if (!empty($row['payment_id'])) $ids[] = (int) $row['payment_id'];
+		}
+		$notes = array();
+		if ($ids) {
+			$payments = $this->CI->db->select('id,transaction_details')->where('accountid', (int) $accountid)
+				->where_in('id', array_unique($ids))->get('payment_transaction')->result_array();
+			foreach ($payments as $payment) $notes[$payment['id']] = $this->payment_note($payment['transaction_details']);
+		}
+		foreach ($rows as &$row) {
+			$row['notes'] = isset($row['payment_id'], $notes[$row['payment_id']]) ? $notes[$row['payment_id']] : '';
+		}
+		unset($row);
+		return $rows;
+	}
+
 	function getContents($str, $startDelimiter, $endDelimiter) {
 		$static_templete_words=array(
 			'PRODUCT_NAME'=>'Product Name',
 			'NUMBER'=>'Account Number',
+			'NOTES'=>'Customer-visible payment notes',
 			'NAME'=>'Combination of  Firstname + Lastname',
 			'NEXT_BILL_DATE'=>'What will be the next billing date.',
 			'PRODUCT_AMOUNT'=>'It will indicate Amount of the product.',

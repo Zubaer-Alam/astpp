@@ -2991,7 +2991,8 @@ class User_form extends common
                 "",
                 "true",
                 "center"
-            )
+            ),
+            array(gettext('Notes'), '250', 'payment_notes', '', '', '', '', 'false', 'left')
         ));
         return $grid_field_arr;
     }
