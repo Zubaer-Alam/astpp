@@ -9,8 +9,8 @@
 		}
 
 		hr {
-			margin-top: 20px;
-			margin-bottom: 20px;
+			margin-top: 12px;
+			margin-bottom: 12px;
 			border: 0;
 			border-top: solid 0.3mm #eee;
 		}
@@ -30,11 +30,18 @@
 
 		table tr td {
 			padding: 5px;
+			vertical-align: top;
 		}
 
 		.table {
 			width: 100%;
-			margin-bottom: 20px;
+			margin-bottom: 16px;
+		}
+
+		.page_header {
+			width: 100%;
+			margin-bottom: 12px;
+			color: #173c56;
 		}
 
 		.table>tr>th,
@@ -66,19 +73,20 @@
 		.panel {
 			margin-bottom: 20px;
 			background-color: #fff;
-			border: solid 0.5mm #ddd;
+			border: solid 0.2mm #d5dfe7;
 			border-radius: 4px;
 			-webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
 			box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
 		}
 
 		.bg_gray {
-			background: #f5f5f5;
+			background: #f1f5f9;
+			color: #173c56;
 		}
 
 		.box_border {
-			border: solid 0.3mm !important;
-			border-color: #000000;
+			border: solid 0.2mm !important;
+			border-color: #d5dfe7;
 			padding: 10px;
 		}
 
@@ -91,7 +99,7 @@
 		}
 
 		.py-2 {
-			padding: 20px 0;
+			padding: 14px 0;
 		}
 
 		.mb-20 {
@@ -100,7 +108,7 @@
 	}
 </style>
 
-<page backtop="10mm" backbottom="10mm" backleft="10mm" backright="10mm" style="font-size: 8pt">
+<page backtop="10mm" backbottom="10mm" backleft="10mm" backright="10mm" style="font-size: 8pt; color: #334155;">
 	<table class="page_header">
 		<tr>
 			<?php if ($logo == '' || getimagesize('upload/' . $logo) === False) { ?>
@@ -113,7 +121,7 @@
 						alt="LOGO">
 				</td>
 			<?php } ?>
-			<td style="width: 50%; text-align: right; font-size: 12pt">
+			<td style="width: 50%; text-align: right; font-size: 16pt; color: #173c56;">
 				<b><?php echo gettext('INVOICE'); ?></b>
 			</td>
 		</tr>
@@ -130,6 +138,9 @@
 						<?php echo $cmp_city_zipcode; ?><br>
 						<?php echo $cmp_province_country; ?><br>
 						<?php echo gettext('Phone') . ":"; ?> <?php echo $cmp_telephone; ?><br>
+						<?php if (!empty($cmp_email)): ?>
+							<?php echo htmlspecialchars($cmp_email, ENT_QUOTES, 'UTF-8'); ?><br>
+						<?php endif; ?>
 						<?php echo $cmp_tax; ?><br>
 					</address>
 				</td>
@@ -138,9 +149,6 @@
 					<address>
 						<b><?php echo gettext('Bill To') . ":"; ?></b><br>
 						<?php echo $fullname; ?><br>
-						<?php if (!empty($account_number)): ?>
-							<?php echo gettext('Account No') . ": "; ?> 	<?php echo $account_number; ?><br>
-						<?php endif; ?>
 						<?php
 						if (isset($address_1) && trim($address_1) != '') {
 							echo ucfirst($address_1);
@@ -190,6 +198,12 @@
 			<td class="box_border col-xs-6" style="padding: 0;">
 				<table class="table">
 					<tbody>
+						<?php if (!empty($account_number)): ?>
+						<tr>
+							<td class="col-md-6"><b><?php echo gettext('Account No'); ?>:</b></td>
+							<td class="col-md-6 text-right"><?php echo htmlspecialchars($account_number, ENT_QUOTES, 'UTF-8'); ?></td>
+						</tr>
+						<?php endif; ?>
 						<tr>
 							<td class="col-md-6"><b><?php echo gettext('Invoice Number'); ?> </b></td>
 							<td class="col-md-6 text-right"><?php echo $invoicenumber; ?></td>
@@ -261,7 +275,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="col-md-6"><?php echo gettext('Session Charges (Calls)'); ?></td>
+						<td class="col-md-6"><?php echo gettext('Call Charges'); ?></td>
 						<td class="col-md-6 text-right">
 							<?php echo $this->common_model->calculate_currency($this->common->currency_decimal($session_charges), '', '', true, false); ?>
 						</td>
@@ -273,13 +287,13 @@
 						</td>
 					</tr>
 					<tr class="bg_gray">
-						<td class="col-md-6"><b><?php echo gettext('Invoice Total (Current Period)'); ?></b></td>
+						<td class="col-md-6"><b><?php echo gettext('Total Charges (Current Period)'); ?></b></td>
 						<td class="col-md-6 text-right">
 							<b><?php echo $this->common_model->calculate_currency($this->common->currency_decimal($invoice_total), '', '', true, false); ?></b>
 						</td>
 					</tr>
 					<tr>
-						<td class="col-md-6"><b><?php echo gettext('New Balance / Amount Due'); ?></b></td>
+						<td class="col-md-6"><b><?php echo gettext('Amount Due / New Balance'); ?></b></td>
 						<td class="col-md-6 text-right">
 							<b><?php echo $this->common_model->calculate_currency($this->common->currency_decimal($amount_due), '', '', true, false); ?></b>
 						</td>
@@ -300,7 +314,6 @@
 		<br>
 	<?php } ?>
 
-	<div class="panel">
 		<table class="table table-condensed" style="padding: 0;">
 			<tr class="bg_gray" style="width: 100%;">
 				<td style="width: 18%; border-bottom: 1px solid #f5f5f5;"><b><?php echo gettext('Date / Period'); ?></b>
@@ -410,7 +423,7 @@
 			?>
 		</table>
 
-		<hr>
+		<hr style="height: 0.2mm; border: solid 0.1mm #d5dfe7; background: #d5dfe7;">
 
 		<table class="table table-condensed" style="padding: 0;">
 			<tr style="width: 100%;">
@@ -444,17 +457,16 @@
 				</td>
 			</tr>
 
-			<tr class="bg_gray" style="width: 100%; font-size: 10pt;">
+			<tr class="bg_gray" style="width: 100%; font-size: 10pt; background: #eaf2f8; color: #173c56;">
 				<td style="width: 60%; border-top: solid 0.3mm #ddd;">&nbsp;</td>
 				<td class="text-right" style="width: 20%; border-top: solid 0.3mm #ddd;">
-					<b><?php echo gettext('Amount to be paid'); ?>:</b>
+					<b><?php echo gettext('Amount to Pay'); ?>:</b>
 				</td>
 				<td class="text-right" style="width: 20%; border-top: solid 0.3mm #ddd;">
 					<b><?php echo $this->common_model->calculate_currency($this->common->currency_decimal(max(0, $amount_due)), '', '', true, false); ?></b>
 				</td>
 			</tr>
 		</table>
-	</div>
 
 	<div>
 		<p>
@@ -465,33 +477,29 @@
 		</p>
 	</div>
 
-	<table style="width:100%; margin-top:12px; border:0.5mm solid #ddd; border-radius:4px;" cellspacing="0" cellpadding="0">
+	<table style="width:100%; margin-top:12px; border:0.2mm solid #d5dfe7; border-radius:4px;" cellspacing="0" cellpadding="0">
 		<tr>
-			<td style="padding:10px 14px; background:#f5f5f5; border-bottom:0.3mm solid #ddd;">
+			<td class="bg_gray" style="padding:8px 12px; border-bottom:0.2mm solid #d5dfe7;">
 				<b><?php echo gettext('How to pay?'); ?></b>
 			</td>
 		</tr>
 		<tr>
-			<td style="padding:10px 14px; line-height:1.6;">
-				<b>1)</b> <?php echo gettext('On-line:'); ?> https://billing.4z.com (<?php echo gettext('via PayPal'); ?>)<br><br>
-				<b>2)</b> <?php echo gettext('Postal account:'); ?> CH62 0900 0000 6156 8160 1,
-				<?php echo gettext('Beneficiary:'); ?> 4z.com S&agrave;rl, CP 32, 1015 Lausanne,
-				<?php echo gettext('Payment reason: your 4z.com phone number'); ?> <b><?php echo htmlspecialchars($account_number); ?></b><br><br>
-				<b>3)</b> <?php echo gettext('Bank account:'); ?> UBS SA, CH-1002 Lausanne,
-				<?php echo gettext('Beneficiary:'); ?> 4z.com S&agrave;rl, CP 32, 1015 Lausanne,
-				IBAN: CH35 0024 3243 2297 6801 E,
-				<?php echo gettext('Payment reason: your 4z.com phone number'); ?> <b><?php echo htmlspecialchars($account_number); ?></b>
+			<td style="padding:8px 12px; line-height:1.6;">
+				<b>1) <?php echo gettext('Online payment'); ?></b><br>
+				<?php echo gettext('Pay online via PayPal or credit card at'); ?> <a href="https://www.switzernet.com/en/recharge">https://www.switzernet.com/en/recharge</a><br><br>
+				<b>2) <?php echo gettext('Bank transfer'); ?></b><br>
+				<?php echo gettext('The possibility to pay via a bank transfer will be available soon. We will inform you separately by email and provide the necessary payment details. Our bank details will also be included on your next invoices.'); ?>
 			</td>
 		</tr>
 		<tr>
-			<td style="padding:10px 14px; background:#f5f5f5; border-top:0.3mm solid #ddd; border-bottom:0.3mm solid #ddd;">
+			<td class="bg_gray" style="padding:8px 12px; border-top:0.2mm solid #d5dfe7; border-bottom:0.2mm solid #d5dfe7;">
 				<b><?php echo gettext('Details?'); ?></b>
 			</td>
 		</tr>
 		<tr>
-			<td style="padding:10px 14px; line-height:1.6;">
+			<td style="padding:8px 12px; line-height:1.6;">
 				<?php echo gettext('You can consult the invoices and the communication details on your web interface:'); ?><br>
-				https://billing.4z.com
+				<a href="https://www.switzernet.com/login">https://www.switzernet.com/login</a>
 			</td>
 		</tr>
 	</table>
@@ -500,7 +508,7 @@
 
 <?php if (isset($cdr_data) && !empty($cdr_data)) { ?>
 
-	<page backtop="10mm" backbottom="10mm" backleft="10mm" backright="10mm" style="font-size: 8pt">
+	<page backtop="10mm" backbottom="10mm" backleft="10mm" backright="10mm" style="font-size: 8pt; color: #334155;">
 
 		<!-- Same header as first page -->
 		<table class="page_header">
@@ -515,7 +523,7 @@
 							alt="LOGO">
 					</td>
 				<?php } ?>
-				<td style="width: 50%; text-align: right; font-size: 12pt">
+				<td style="width: 50%; text-align: right; font-size: 14pt; color: #173c56;">
 					<b><?php echo gettext('Call Detail Records'); ?></b>
 				</td>
 			</tr>
