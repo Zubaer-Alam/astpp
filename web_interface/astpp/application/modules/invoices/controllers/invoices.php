@@ -523,6 +523,7 @@ class Invoices extends MX_Controller
                 $data['cmp_province_country'] = $company_data->province . ' , ' . $country;
                 //astppcom-972 end
                 $data['cmp_telephone'] = $company_data->telephone;
+                $data['cmp_email'] = $company_data->emailaddress;
                 $data['cmp_tax'] = $company_data->invoice_taxes_number;
                 $data['cmp_invoice_note'] = $company_data->invoice_note;
 
