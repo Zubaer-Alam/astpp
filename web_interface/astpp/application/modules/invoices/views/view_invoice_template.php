@@ -332,6 +332,7 @@
 			$total_debit = 0;
 			$total_credit = 0;
 			foreach ($invoice_details_data as $invdatakey => $inv_data_value) {
+				if ($inv_data_value['charge_type'] !== 'DID') {
 				?>
 				<tr style="width: 100%;">
 					<td style="width: 18%; border-bottom: 1px solid #f5f5f5;">
@@ -383,7 +384,8 @@
 					</td>
 				</tr>
 				<?php
-				// Debit total: same logic as old Subtotal (skip prepaid credit-only rows)
+				}
+				// Include hidden DID charges in the accounting totals.
 				if (!($posttoexternal == 0 && $inv_data_value['credit'] > 0 && $inv_data_value['credit'] != '')) {
 					$total_debit += $inv_data_value['debit'];
 				}
@@ -460,7 +462,7 @@
 			<tr class="bg_gray" style="width: 100%; font-size: 10pt; background: #eaf2f8; color: #173c56;">
 				<td style="width: 60%; border-top: solid 0.3mm #ddd;">&nbsp;</td>
 				<td class="text-right" style="width: 20%; border-top: solid 0.3mm #ddd;">
-					<b><?php echo gettext('Amount to Pay'); ?>:</b>
+					<b><?php echo gettext('Amount to Pay (incl. 8.1% VAT)'); ?>:</b>
 				</td>
 				<td class="text-right" style="width: 20%; border-top: solid 0.3mm #ddd;">
 					<b><?php echo $this->common_model->calculate_currency($this->common->currency_decimal(max(0, $amount_due)), '', '', true, false); ?></b>
@@ -486,7 +488,8 @@
 		<tr>
 			<td style="padding:8px 12px; line-height:1.6;">
 				<b>1) <?php echo gettext('Online payment'); ?></b><br>
-				<?php echo gettext('Pay online via PayPal or credit card at'); ?> <a href="https://www.switzernet.com/en/recharge">https://www.switzernet.com/en/recharge</a><br><br>
+				<?php $recharge_url = 'https://dev.switzernet.com/en?num=' . rawurlencode($account_number) . '&amt=' . rawurlencode($this->common->currency_decimal($amount_due)) . '#quick-recharge'; ?>
+				<?php echo gettext('Pay online via PayPal or credit card at'); ?> <a href="<?php echo htmlspecialchars($recharge_url, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($recharge_url, ENT_QUOTES, 'UTF-8'); ?></a><br><br>
 				<b>2) <?php echo gettext('Bank transfer'); ?></b><br>
 				<?php echo gettext('The possibility to pay via a bank transfer will be available soon. We will inform you separately by email and provide the necessary payment details. Our bank details will also be included on your next invoices.'); ?>
 			</td>
@@ -506,7 +509,11 @@
 
 </page>
 
-<?php if (isset($cdr_data) && !empty($cdr_data)) { ?>
+<?php
+if (isset($cdr_data)) {
+	$cdr_data = array_filter($cdr_data, function ($cdr) { return $cdr['calltype'] !== 'DID'; });
+}
+if (!empty($cdr_data)) { ?>
 
 	<page backtop="10mm" backbottom="10mm" backleft="10mm" backright="10mm" style="font-size: 8pt; color: #334155;">
 
