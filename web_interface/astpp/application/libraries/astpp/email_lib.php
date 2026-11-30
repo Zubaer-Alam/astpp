@@ -340,6 +340,7 @@ class email_lib {
 			$history_id = $details ['history_id'];
 		}
 		// ASTPPCOM-924 Start
+		$resellerID = isset($details['reseller_id']) ? (int) $details['reseller_id'] : 0;
 		$smtpData = $this->get_email_settings ($resellerID,$details);
 		if (!$this->email && $this ->smtp == 0) {
 		// ASTPPCOM-924 END
@@ -395,7 +396,7 @@ class email_lib {
 				$mail_data ['subject'] = isset ( $this->subject ) ? $this->subject : '';
 				$this->CI->email->print_debugger_email ( $mail_data, common_model::$global_config ['system_config'] ['mail_log'] );
 				$this->CI->email->clear ( true );
-				return $history_id;
+				return $data === true;
 			}
 		}
 	}

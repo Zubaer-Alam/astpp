@@ -1817,7 +1817,8 @@ class common {
 					$sip_user_name = '';
 					$alert_template = '';
 					$callkit_token = '';
-					$status_code = '';
+					$status_code = 0;
+					$cc_email_ids = '';
 
 
 					$subject = str_replace('<p>', '', $subject);
