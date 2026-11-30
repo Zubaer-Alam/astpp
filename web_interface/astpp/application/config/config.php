@@ -238,6 +238,7 @@ $config ['private_key'] = $astpp_config ['PRIVATE_KEY'];
  * |
  */
 $config ['encryption_key'] = $astpp_config ['ENCRYPTION_KEY'];
+$config ['paypal_notification_secret'] = isset($astpp_config ['PAYPAL_NOTIFICATION_SECRET']) ? (string) $astpp_config ['PAYPAL_NOTIFICATION_SECRET'] : '';
 
 // Further keys (login token, AES helpers). They must differ per installation: use the values
 // from astpp-config.conf if set, otherwise derive them from the installation keys above.
