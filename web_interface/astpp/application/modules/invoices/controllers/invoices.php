@@ -213,14 +213,8 @@ class Invoices extends MX_Controller
      */
     public function _get_invoice_previous_balance($accountid, $from_date)
     {
-        $prev_row = $this->db
-            ->select('COALESCE(SUM(debit - credit), 0) AS balance', FALSE)
-            ->from('invoice_details')
-            ->where('accountid', (int) $accountid)
-            ->where('created_date <', $from_date)
-            ->get()
-            ->first_row();
-        return $prev_row ? (float) $prev_row->balance : 0.0;
+        $this->load->library('astpp/invoice');
+        return $this->invoice->get_previous_balance($accountid, $from_date);
     }
 
     /**
@@ -261,105 +255,8 @@ class Invoices extends MX_Controller
 
     private function _get_invoice_summary($invoiceid)
     {
-        // 1) Load main invoice row
-        $inv = $this->db->get_where('view_invoices', ['id' => $invoiceid])->first_row();
-        if (!$inv) {
-            return null;
-        }
-
-        $accountid = $inv->accountid;
-        $current_from = $inv->from_date;
-
-        // ---- Step 1: previous_balance (all older invoices, period-filtered) ----
-        $previous_balance = $this->_get_invoice_previous_balance($accountid, $current_from);
-
-        // ---- Step 2: payments_received (period-based: payments made in this billing period) ----
-        $payments_row = $this->db
-            ->select('COALESCE(SUM(credit - debit), 0) AS total', FALSE)
-            ->from('invoice_details')
-            ->where('accountid', $accountid)
-            ->where('created_date >=', $inv->from_date)
-            ->where('created_date <=', $inv->to_date)
-            ->where_in('charge_type', ['INVPAY', 'REFILL', 'Voucher'])
-            ->get()
-            ->first_row();
-
-        $payments_received = $payments_row ? (float) $payments_row->total : 0.0;
-
-        // ---- Step 3: session_charges (calls) ----
-        $calls_row = $this->db
-            ->select('COALESCE(SUM(debit), 0) AS total', FALSE)
-            ->from('invoice_details')
-            ->where('invoiceid', $invoiceid)
-            ->where('created_date <=', $inv->to_date)
-            ->where('order_item_id', 0)
-            ->where_in('charge_type', ['STANDARD', 'DID', 'LOCAL', 'CALLINGCARD'])
-            ->get()
-            ->first_row();
-
-        $session_charges = $calls_row ? (float) $calls_row->total : 0.0;
-
-        // ---- Step 4: subscription_charges (products/services) ----
-        $subs_row = $this->db
-            ->select('COALESCE(SUM(debit), 0) AS total', FALSE)
-            ->from('invoice_details')
-            ->where('invoiceid', $invoiceid)
-            ->where('created_date <=', $inv->to_date)
-            ->where('order_item_id >', 0)
-            ->where('is_tax', 0)
-            ->where('product_category !=', 3)
-            ->get()
-            ->first_row();
-
-        $subscription_charges = $subs_row ? (float) $subs_row->total : 0.0;
-
-        // ---- Step 5a: credits_refunds (POSTCHARGE etc) ----
-        $credits_row = $this->db
-            ->select('COALESCE(SUM(debit), 0) AS total', FALSE)
-            ->from('invoice_details')
-            ->where('invoiceid', $invoiceid)
-            ->where('created_date <=', $inv->to_date)
-            ->where_in('charge_type', ['POSTCHARGE']) // adjust if needed
-            ->get()
-            ->first_row();
-
-        $credits_refunds = $credits_row ? (float) $credits_row->total : 0.0;
-
-        // ---- Step 5b: transfer_debits (balance transferred out to other accounts) ----
-        $transfers_row = $this->db
-            ->select('COALESCE(SUM(debit), 0) AS total', FALSE)
-            ->from('invoice_details')
-            ->where('invoiceid', $invoiceid)
-            ->where('created_date <=', $inv->to_date)
-            ->where('charge_type', 'FUNDTRANSFER')
-            ->get()
-            ->first_row();
-
-        $transfer_debits = $transfers_row ? (float) $transfers_row->total : 0.0;
-
-
-
-        // ---- Step 6: totals ----
-        $invoice_total = $credits_refunds
-            + $subscription_charges
-            + $session_charges
-            + $transfer_debits;
-
-        $new_balance = $previous_balance
-            - $payments_received
-            + $invoice_total;
-
-        return [
-            'previous_balance' => $previous_balance,
-            'payments_received' => $payments_received,
-            'credits_refunds' => $credits_refunds,
-            'subscription_charges' => $subscription_charges,
-            'session_charges' => $session_charges,
-            'transfer_debits' => $transfer_debits,
-            'invoice_total' => $invoice_total,
-            'new_balance' => $new_balance,
-            'amount_due' => $new_balance,
-        ];
+        $this->load->library('astpp/invoice');
+        return $this->invoice->get_summary($invoiceid);
     }
 
     private function _get_invoice_cdrs($invoiceid)
@@ -1253,25 +1150,8 @@ class Invoices extends MX_Controller
             $query = "update accounts set balance =  IF(posttoexternal=1,balance+" . sprintf('%.5F', $amount) . ",balance-" . sprintf('%.5F', $amount) . ") where id =" . (int) $response_arr['accountid'];
             $this->db->query($query);
 
-            // Ashish ASTPPCOM-748
-            $invoice_prefix = $this->common->get_field_name("prefix", "invoices", array("id" => $response_arr["invoiceid"]));
-            $invoice_prefix_id = $this->common->get_field_name("number", "invoices", array("id" => $response_arr["invoiceid"]));
-            $due_date = $this->common->get_field_name("due_date", "invoices", array("id" => $response_arr["invoiceid"]));
-
-            $mail_array["invoice_number"] = $invoice_prefix . $invoice_prefix_id;
-            // Ashish ASTPPCOM-748 End
-            $mail_array["amount"] = $this->common_model->calculate_currency($amount, '', '', true, false);
-            // $mail_array["due_date"] = $details_value['due_date'];
-            // Ashish ASTPPCOM-748
-            $mail_array["due_date"] = $due_date;
-            // Ashish ASTPPCOM-748 End
-            $accountdata = $account_data[0];
-            $final_array = array_merge($accountdata, $mail_array);
-            // Ashish ASTPPCOM-748
-            $generate_date = (array)$this->db->get_where('invoices', array("id" => $response_arr["invoiceid"]))->first_row();
-            $final_array['generate_date'] = $generate_date['generate_date'];
-            // Ashish ASTPPCOM-748 End
-            $this->common->mail_to_users("new_invoice", $final_array);
+            $this->load->library('astpp/invoice');
+            $this->invoice->send_notification((int) $response_arr['invoiceid']);
         }
 
         $this->session->set_flashdata('astpp_errormsg', gettext('Invoice updated successfully!'));

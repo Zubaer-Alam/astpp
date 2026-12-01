@@ -150,6 +150,7 @@ class ProcessInvoice extends MX_Controller
 		// reset per-call state so EndDate doesn't stay stale across accounts
 		$this->EndDate = null;
 		$should_update_last_bill = false;
+		$invoiceid = 0;
 
 
 		//	$this->StartDate = $accountinfo ['last_bill_date'];
@@ -259,6 +260,10 @@ class ProcessInvoice extends MX_Controller
 				break;
 
 		}
+		if ($invoiceid > 0) {
+			$this->load->library('astpp/invoice');
+			$this->invoice->send_notification($invoiceid);
+		}
 		if ($should_update_last_bill && $this->EndDate !== null) {
 			$this->db->where("id", $accountinfo['id']);
 			$this->db->update("accounts", array("last_bill_date" => $this->EndDate));
@@ -341,9 +346,7 @@ class ProcessInvoice extends MX_Controller
 				$this->db->update('invoices', array(
 					'status' => $invoice_status
 				));
-				$InvoiceData['invoice_number'] = $invoiceconf['invoice_prefix'] . $last_invoice_ID;
-				$final_array = array_merge($accountinfo, $InvoiceData);
-				$this->common->mail_to_users("new_invoice", $final_array);
+
 			}
 			return $invoiceid;
 

@@ -1576,24 +1576,28 @@ class common {
 		
         // Ashish ASTPPCOM-748
 		case 'new_invoice':
+            $to_currency = $this->get_field_name('currency', 'currency', $accountinfo['currency_id']);
+            $invoice_amount = $this->CI->common_model->calculate_currency(
+                $this->currency_decimal(max(0, isset($accountinfo['amount']) ? $accountinfo['amount'] : 0)),
+                '', $to_currency, true, true);
 			$subject = str_replace('#INVOICE_NUMBER#',isset($accountinfo['invoice_number'])?$accountinfo['invoice_number']:'', $subject);
-			$subject = str_replace('#AMOUNT#',$this->CI->common_model->calculate_currency(isset($accountinfo['amount'])?$accountinfo['amount']:"", '', '', true,true),$subject);
+			$subject = str_replace('#AMOUNT#',$invoice_amount,$subject);
 			$subject = str_replace('#INVOICE_DATE#', isset($accountinfo['generate_date'])?$accountinfo['generate_date']:"", $subject);
 			$subject = str_replace('#DUE_DATE#',isset($accountinfo['due_date'])?$accountinfo['due_date']:'', $subject);
 			
 			$message = str_replace('#INVOICE_DATE#', $this->convert_GMT_to('generate_date','invoices',isset($accountinfo['generate_date'])?$accountinfo['generate_date']:"", isset($accountinfo['timezone_id']) ? $accountinfo['timezone_id'] : ''), $message);
 			$message = str_replace('#NAME#', $accountinfo['first_name'] . " " . $accountinfo['last_name'], $message);
 			$message = str_replace('#INVOICE_NUMBER#', isset($accountinfo['invoice_number'])?$accountinfo['invoice_number']:'', $message);
-			$message = str_replace('#AMOUNT#',$this->CI->common_model->calculate_currency(isset($accountinfo['amount'])?$accountinfo['amount']:"", '', $to_currency, true,true), $message);
+			$message = str_replace('#AMOUNT#',$invoice_amount, $message);
 			$message = str_replace('#DUE_DATE#',isset($accountinfo['due_date'])?$accountinfo['due_date']:'', $message);
 			
 			$sms_message = str_replace('#INVOICE_NUMBER#',isset($accountinfo['invoice_number'])?$accountinfo['invoice_number']:'', $sms_message);
-			$sms_message = str_replace('#AMOUNT#',$this->CI->common_model->calculate_currency(isset($accountinfo['amount'])?$accountinfo['amount']:"", '', $to_currency, true,true), $sms_message);		
+			$sms_message = str_replace('#AMOUNT#',$invoice_amount, $sms_message);
 			$sms_message = str_replace('#INVOICE_DATE#', $this->convert_GMT_to('generate_date','invoices',isset($accountinfo['generate_date'])?$accountinfo['generate_date']:"", isset($accountinfo['timezone_id']) ? $accountinfo['timezone_id'] : ''), $sms_message);
 			$sms_message = str_replace('#DUE_DATE#',isset($accountinfo['due_date'])?$accountinfo['due_date']:'', $sms_message);
 
 			$alert_template = str_replace('#INVOICE_DATE#', isset($accountinfo['generate_date'])?$accountinfo['generate_date']:"", $alert_template);
-			$alert_template = str_replace('#AMOUNT#',$this->CI->common_model->calculate_currency(isset($accountinfo['amount'])?$accountinfo['amount']:"", '', '', true,true), $alert_template);
+			$alert_template = str_replace('#AMOUNT#',$invoice_amount, $alert_template);
 			$alert_template = str_replace('#DUE_DATE#', isset($accountinfo['due_date'])?$accountinfo['due_date']:'', $alert_template);
 	        $alert_template = str_replace('#INVOICE_NUMBER#', isset($accountinfo['invoice_number'])?$accountinfo['invoice_number']:'', $alert_template);
 		break;
