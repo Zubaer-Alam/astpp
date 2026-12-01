@@ -488,7 +488,8 @@
 		<tr>
 			<td style="padding:8px 12px; line-height:1.6;">
 				<b>1) <?php echo gettext('Online payment'); ?></b><br>
-				<?php $recharge_url = 'https://dev.switzernet.com/en?num=' . rawurlencode($account_number) . '&amt=' . rawurlencode($this->common->currency_decimal($amount_due)) . '#quick-recharge'; ?>
+				<?php $recharge_amount = number_format($this->common_model->calculate_currency($this->common->currency_decimal(max(0, $amount_due)), '', '', false, false), 2, '.', ''); ?>
+				<?php $recharge_url = 'https://www.switzernet.com/en?num=' . rawurlencode($account_number) . '&amt=' . rawurlencode($recharge_amount) . '#quick-recharge'; ?>
 				<?php echo gettext('Pay online via PayPal or credit card at'); ?> <a href="<?php echo htmlspecialchars($recharge_url, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($recharge_url, ENT_QUOTES, 'UTF-8'); ?></a><br><br>
 				<b>2) <?php echo gettext('Bank transfer'); ?></b><br>
 				<?php echo gettext('The possibility to pay via a bank transfer will be available soon. We will inform you separately by email and provide the necessary payment details. Our bank details will also be included on your next invoices.'); ?>
