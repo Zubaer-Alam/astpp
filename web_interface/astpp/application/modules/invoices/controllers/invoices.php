@@ -414,10 +414,10 @@ class Invoices extends MX_Controller
 
                 $data['cmp_name'] = $company_data->company_name;
                 $data['cmp_address'] = $company_data->address;
-                $data['cmp_city_zipcode'] = $company_data->city . ' - ' . $company_data->zipcode;
+                $data['cmp_city_zipcode'] = trim($company_data->zipcode . ' ' . $company_data->city);
                 //astppcom-972 start
                 $country = $this->common->get_field_name('nicename', 'countrycode', $company_data->country);
-                $data['cmp_province_country'] = $company_data->province . ' , ' . $country;
+                $data['cmp_province_country'] = $country;
                 //astppcom-972 end
                 $data['cmp_telephone'] = $company_data->telephone;
                 $data['cmp_email'] = $company_data->emailaddress;
