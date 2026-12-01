@@ -1507,6 +1507,11 @@ class common {
             $invoice_amount = $this->CI->common_model->calculate_currency(
                 $this->currency_decimal(max(0, isset($accountinfo['amount']) ? $accountinfo['amount'] : 0)),
                 '', $to_currency, true, true);
+            $invoice_amount_raw = number_format($this->CI->common_model->calculate_currency(
+                $this->currency_decimal(max(0, isset($accountinfo['amount']) ? $accountinfo['amount'] : 0)),
+                '', $to_currency, false, false), 2, '.', '');
+            $subject = str_replace('#AMOUNT_RAW#', $invoice_amount_raw, $subject);
+            $message = str_replace('#AMOUNT_RAW#', $invoice_amount_raw, $message);
 			$subject = str_replace('#INVOICE_NUMBER#',isset($accountinfo['invoice_number'])?$accountinfo['invoice_number']:'', $subject);
 			$subject = str_replace('#AMOUNT#',$invoice_amount,$subject);
 			$subject = str_replace('#INVOICE_DATE#', isset($accountinfo['generate_date'])?$accountinfo['generate_date']:"", $subject);
@@ -3658,6 +3663,7 @@ class common {
 			'FIRST_NAME'=>'It will indicate first name.',
 			'TABLE_NAME'=>'It will indicate Table name.',
 			'AMOUNT'=>'It will indicate Amount.',
+			'AMOUNT_RAW'=>'Invoice amount payable in account currency, e.g. 46.50 (no currency label).',
 			'BALANCE'=>'It will indicate Balance',
 			'PRODUCT_CATEGORY'=>'It will indicate type of product.',
 			'PAYMENT_METHOD'=>'It will indicate type of payment.',
