@@ -101,11 +101,22 @@ foreach (array('Paypal', 'Stripe') as $method) foreach (array('live', 'sandbox')
     receipt_check($result['body']['status'] === 'sent', $method . ' receipt failed');
     receipt_check($ci->common->rendered[0]['template'] === 'account_refilled', 'Wrong template');
     $account = $ci->common->rendered[0]['account'];
-    receipt_check($account['notes'] === 'Via ' . $method . ' on 2026-12-12', 'Wrong provider or customer-local date');
+    receipt_check($account['notes'] === 'Via ' . ($method === 'Stripe' ? 'Credit card' : $method) . ' on 2026-12-12', 'Wrong provider or customer-local date');
     receipt_check($account['refill_amount'] === '20.00000' && $account['balance'] === '70.00000', 'Wrong receipt amounts');
     receipt_check($ci->db->mail['to'] === 'customer@example.test', 'Recipient must come from the account');
     receipt_check($ci->db->payment['date'] === '2026-12-11 23:30:00', 'Accounting date changed');
     receipt_check($sender->send(123)['body']['status'] === 'already_handled' && $ci->email_lib->sends === 1, 'Duplicate send');
+}
+
+foreach (array('visa' => 'VISA', 'amex' => 'American Express', 'unknown' => 'Credit card', '<script>' => 'Credit card') as $brand => $label) {
+    list($sender, $ci) = receipt_fixture();
+    $metadata = json_decode($ci->db->payment['transaction_details']);
+    $metadata->stripe_card_brand = $brand;
+    $ci->db->payment['transaction_details'] = json_encode($metadata);
+    receipt_check($sender->send(123)['body']['status'] === 'sent', 'Branded receipt failed');
+    receipt_check($ci->common->rendered[0]['account']['notes'] === 'Via ' . $label . ' on 2026-12-12', 'Wrong card label');
+    receipt_check(json_decode($ci->db->payment['transaction_details'])->notes === 'Via ' . $label . ' on 2026-12-12', 'Stored note lost card label');
+    receipt_check($ci->db->payment['payment_method'] === 'Stripe', 'Accounting method changed');
 }
 
 foreach (array('transaction', 'intent', 'mode', 'missing', 'uncredited', 'unsupported') as $failure) {

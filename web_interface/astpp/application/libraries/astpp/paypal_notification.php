@@ -81,7 +81,9 @@ class Paypal_notification
             $this->CI->email_lib->get_email_settings((int) $account['reseller_id'], array('template' => 'account_refilled'));
             if ($this->CI->email_lib->email || $this->CI->email_lib->smtp != 0) $this->fail('notification_disabled', 409);
 
-            $metadata->notes = 'Via ' . ($stripe ? 'Stripe' : 'Paypal') . ' on ' . $this->payment_date($payment, $account);
+            $brands = array('visa' => 'VISA', 'mastercard' => 'Mastercard', 'amex' => 'American Express', 'discover' => 'Discover', 'diners' => 'Diners Club', 'jcb' => 'JCB', 'unionpay' => 'UnionPay');
+            $brand = isset($metadata->stripe_card_brand) && is_string($metadata->stripe_card_brand) ? $metadata->stripe_card_brand : '';
+            $metadata->notes = 'Via ' . ($stripe ? (isset($brands[$brand]) ? $brands[$brand] : 'Credit card') : 'Paypal') . ' on ' . $this->payment_date($payment, $account);
             $account['refill_amount'] = $payment['actual_amount'];
             $account['balance'] = $last_credit['after_balance'];
             $account['notes'] = $metadata->notes;
