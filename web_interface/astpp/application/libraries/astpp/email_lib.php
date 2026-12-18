@@ -25,6 +25,7 @@ if (! defined ( 'BASEPATH' ))
 
 class email_lib {
 	protected $CI; 
+	protected $company_copy_email = '';
 	public $email = '';
 	public $smtp = '';
 	public $smtp_host = '';
@@ -65,6 +66,7 @@ class email_lib {
 		$resellerID = $resellerID > 0 ? $resellerID : 1;
 		$where1 = array ('accountid' => $resellerID);
 		$query1 = $this->CI->db_model->getSelect ( "*", 'invoice_conf', $where1 )->first_row();
+		$this->company_copy_email = isset($query1->emailaddress) ? trim($query1->emailaddress) : '';
 		// ASTPPCOM-873 Ashish End
 		$query = $this->CI->db_model->getSelect ( "*", $table_name, $where )->result_array();		
 		$this->smtp_status = isset($query[0]->smtp_status) && $query[0]->smtp_status != 1 ? $query[0]->smtp_status : $smtp_status;
@@ -333,6 +335,20 @@ class email_lib {
 		}
 	}
 
+	private function bcc_company($cc = array()) {
+		if (!filter_var($this->company_copy_email, FILTER_VALIDATE_EMAIL)) {
+			return;
+		}
+		$to = is_array($this->to) ? $this->to : explode(',', $this->to);
+		$recipients = $this->CI->email->clean_email(array_merge($to, $cc));
+		foreach ($recipients as $recipient) {
+			if (strcasecmp(trim($recipient), $this->company_copy_email) == 0) {
+				return;
+			}
+		}
+		$this->CI->email->bcc($this->company_copy_email);
+	}
+
 	function send_notifications_email($template_type, $details, $detail_type = '', $attachment = '', $resend = 0, $mass_mail = 0, $brodcast = 0) {
 
 		$history_id = "";
@@ -374,6 +390,7 @@ class email_lib {
 				// ASTPPCOM-873 Ashish End
 				$this->CI->email->to ( $this->to );
 				$this->CI->email->cc ( $cc_email_ids );
+				$this->bcc_company($cc_email_ids);
 				$this->CI->email->subject ( $this->subject );
 				// $this->CI->email->subject ( $this->subject );
 				$this->CI->email->set_mailtype ( "html" );
@@ -420,6 +437,7 @@ class email_lib {
 				}
 				$this->CI->email->from ( $this->from, $this->company_name );
 				$this->CI->email->to ( $this->to );
+				$this->bcc_company();
 				$this->CI->email->subject ( $this->subject );
 				$this->message = nl2br($this->message);
 				$this->CI->email->message ( $this->message );
