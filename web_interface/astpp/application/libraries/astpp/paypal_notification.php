@@ -47,18 +47,12 @@ class Paypal_notification
                 return array('http' => 200, 'body' => array('status' => 'already_handled', 'payment_id' => $payment_id,
                     'mail_id' => $notification->mail_id, 'notification_state' => $notification->state));
             }
-            $stripe = strcasecmp($payment['payment_method'], 'Stripe') === 0;
-            $reference = $stripe ? 'stripe_payment_intent_id' : 'paypal_order_id';
-            $mode = $stripe ? 'stripe_mode' : 'paypal_mode';
-            if ((!$stripe && strcasecmp($payment['payment_method'], 'Paypal') !== 0) || !isset($metadata->capture_id, $metadata->portal_payment_id, $metadata->$reference, $metadata->$mode)
-                || !is_string($metadata->capture_id) || $metadata->capture_id === '' || $metadata->capture_id !== $payment['transaction_id']
-                || !is_string($metadata->portal_payment_id) || $metadata->portal_payment_id === ''
-                || !is_string($metadata->$reference) || $metadata->$reference === ''
-                || ($stripe && (!preg_match('/^pi_[A-Za-z0-9_]{1,250}$/D', $metadata->$reference) || $metadata->$reference !== $metadata->capture_id))
-                || !in_array($metadata->$mode, array('live', 'sandbox'), true)
+            // Provider verification belongs to the caller; the committed ledger proves this credit.
+            if (!is_string($payment['payment_method']) || trim($payment['payment_method']) === ''
                 || !preg_match('/^\d+(?:\.\d{1,5})?$/D', (string) $payment['actual_amount'])) {
-                $this->fail($stripe ? 'invalid_stripe_payment' : 'invalid_paypal_payment', 409);
+                $this->fail('invalid_payment', 409);
             }
+            if (property_exists($metadata, 'notes') && !is_string($metadata->notes)) $this->fail('invalid_payment_metadata', 409);
             $account = $this->query('SELECT * FROM accounts WHERE id = ? AND type = 0 AND status = 0 AND deleted = 0', array($payment['accountid']))->row_array();
             if (!$account || (int) $account['reseller_id'] !== (int) $payment['reseller_id']) $this->fail('account_not_eligible', 409);
             $base_currency = Common_model::$global_config['system_config']['base_currency'];
@@ -81,9 +75,9 @@ class Paypal_notification
             $this->CI->email_lib->get_email_settings((int) $account['reseller_id'], array('template' => 'account_refilled'));
             if ($this->CI->email_lib->email || $this->CI->email_lib->smtp != 0) $this->fail('notification_disabled', 409);
 
-            $brands = array('visa' => 'VISA', 'mastercard' => 'Mastercard', 'amex' => 'American Express', 'discover' => 'Discover', 'diners' => 'Diners Club', 'jcb' => 'JCB', 'unionpay' => 'UnionPay');
-            $brand = isset($metadata->stripe_card_brand) && is_string($metadata->stripe_card_brand) ? $metadata->stripe_card_brand : '';
-            $metadata->notes = 'Via ' . ($stripe ? (isset($brands[$brand]) ? $brands[$brand] : 'Credit card') : 'Paypal') . ' on ' . $this->payment_date($payment, $account);
+            if (!isset($metadata->notes) || trim($metadata->notes) === '') {
+                $metadata->notes = 'Via ' . $payment['payment_method'] . ' on ' . $this->payment_date($payment, $account);
+            }
             $account['refill_amount'] = $payment['actual_amount'];
             $account['balance'] = $last_credit['after_balance'];
             $account['notes'] = $metadata->notes;
@@ -98,7 +92,7 @@ class Paypal_notification
             // The ordinary worker selects status 1 only; 3 is reserved for this direct attempt.
             $this->query('UPDATE mail_details SET status = 3 WHERE id = ? AND status = 1', array($mail_id));
             if ($db->affected_rows() !== 1) $this->fail('notification_unavailable', 503);
-            // Keep the legacy marker for both providers so duplicate protection stays unchanged.
+            // Keep the legacy marker for every method so previously notified payments never resend.
             $metadata->paypal_notification = (object) array('state' => 'sending', 'mail_id' => $mail_id, 'started_at' => gmdate('c'));
             $this->save_metadata($payment, $metadata);
             if (!$db->trans_status() || $db->simple_query('COMMIT') === false) $this->fail('notification_unavailable', 503);

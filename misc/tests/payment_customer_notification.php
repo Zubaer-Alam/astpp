@@ -101,7 +101,7 @@ foreach (array('Paypal', 'Stripe') as $method) foreach (array('live', 'sandbox')
     receipt_check($result['body']['status'] === 'sent', $method . ' receipt failed');
     receipt_check($ci->common->rendered[0]['template'] === 'account_refilled', 'Wrong template');
     $account = $ci->common->rendered[0]['account'];
-    receipt_check($account['notes'] === 'Via ' . ($method === 'Stripe' ? 'Credit card' : $method) . ' on 2026-12-12', 'Wrong provider or customer-local date');
+    receipt_check($account['notes'] === 'Via ' . $method . ' on 2026-12-12', 'Wrong provider or customer-local date');
     receipt_check($account['refill_amount'] === '20.00000' && $account['balance'] === '70.00000', 'Wrong receipt amounts');
     receipt_check($ci->db->mail['to'] === 'customer@example.test', 'Recipient must come from the account');
     receipt_check($ci->db->payment['date'] === '2026-12-11 23:30:00', 'Accounting date changed');
@@ -112,26 +112,36 @@ foreach (array('visa' => 'VISA', 'amex' => 'American Express', 'unknown' => 'Cre
     list($sender, $ci) = receipt_fixture();
     $metadata = json_decode($ci->db->payment['transaction_details']);
     $metadata->stripe_card_brand = $brand;
+    $metadata->notes = 'Via ' . $label . ' on 2026-12-22';
     $ci->db->payment['transaction_details'] = json_encode($metadata);
     receipt_check($sender->send(123)['body']['status'] === 'sent', 'Branded receipt failed');
-    receipt_check($ci->common->rendered[0]['account']['notes'] === 'Via ' . $label . ' on 2026-12-12', 'Wrong card label');
-    receipt_check(json_decode($ci->db->payment['transaction_details'])->notes === 'Via ' . $label . ' on 2026-12-12', 'Stored note lost card label');
+    receipt_check($ci->common->rendered[0]['account']['notes'] === $metadata->notes, 'Stored card note was overwritten');
+    receipt_check(json_decode($ci->db->payment['transaction_details'])->notes === $metadata->notes, 'Stored note lost card label');
     receipt_check($ci->db->payment['payment_method'] === 'Stripe', 'Accounting method changed');
 }
 
-foreach (array('transaction', 'intent', 'mode', 'missing', 'uncredited', 'unsupported') as $failure) {
+foreach (array('Paypal', 'Stripe', 'UBS', 'Bank transfer', 'Another payment method') as $method) {
+    list($sender, $ci) = receipt_fixture($method);
+    $notes = 'Via ' . $method . ' on 2026-12-22';
+    $ci->db->payment['transaction_details'] = json_encode((object) array('notes' => $notes));
+    receipt_check($sender->send(123)['body']['status'] === 'sent', 'Generic credit rejected: ' . $method);
+    receipt_check($ci->common->rendered[0]['account']['notes'] === $notes, 'Stored payment note was overwritten');
+    receipt_check($ci->db->payment['date'] === '2026-12-11 23:30:00', 'Notification changed accounting timestamp');
+    receipt_check($sender->send(123)['body']['status'] === 'already_handled' && $ci->email_lib->sends === 1, 'Generic payment resent');
+}
+
+foreach (array('amount', 'notes', 'metadata', 'uncredited', 'method') as $failure) {
     list($sender, $ci) = receipt_fixture();
     $metadata = json_decode($ci->db->payment['transaction_details']);
-    if ($failure === 'transaction') $ci->db->payment['transaction_id'] = 'pi_other';
-    if ($failure === 'intent') $metadata->stripe_payment_intent_id = 'pi_other';
-    if ($failure === 'mode') $metadata->stripe_mode = 'invalid';
-    if ($failure === 'missing') unset($metadata->stripe_payment_intent_id);
+    if ($failure === 'amount') $ci->db->payment['actual_amount'] = 'not-an-amount';
+    if ($failure === 'notes') $metadata->notes = array('invalid');
     if ($failure === 'uncredited') $ci->db->credited = false;
-    if ($failure === 'unsupported') $ci->db->payment['payment_method'] = 'Bank';
-    $ci->db->payment['transaction_details'] = json_encode($metadata);
-    receipt_check($sender->send(123)['body']['code'] === ($failure === 'uncredited' ? 'payment_not_credited' : ($failure === 'unsupported' ? 'invalid_paypal_payment' : 'invalid_stripe_payment')), 'Invalid payment accepted: ' . $failure);
+    if ($failure === 'method') $ci->db->payment['payment_method'] = '';
+    $ci->db->payment['transaction_details'] = $failure === 'metadata' ? 'invalid JSON' : json_encode($metadata);
+    $expected = $failure === 'uncredited' ? 'payment_not_credited' : (in_array($failure, array('metadata', 'notes'), true) ? 'invalid_payment_metadata' : 'invalid_payment');
+    receipt_check($sender->send(123)['body']['code'] === $expected, 'Invalid payment accepted: ' . $failure);
     receipt_check($ci->email_lib->sends === 0 && !$ci->common->rendered, 'Invalid payment generated mail');
-    if ($failure !== 'uncredited') receipt_check($ci->db->account_reads === 0, 'Invalid provider terms reached account lookup');
+    if ($failure !== 'uncredited') receipt_check($ci->db->account_reads === 0, 'Invalid payment reached account lookup');
 }
 
 foreach (array('sending', 'sent', 'failed') as $state) {
@@ -146,4 +156,4 @@ $ci->email_lib->succeed = false;
 receipt_check($sender->send(123)['body']['code'] === 'smtp_failed', 'SMTP failure missing');
 receipt_check($sender->send(123)['body']['notification_state'] === 'failed' && $ci->email_lib->sends === 1, 'Failed send retried');
 receipt_check($ci->db->payment['actual_amount'] === '20.00000', 'SMTP failure altered payment');
-echo "PASS: PayPal and Stripe customer receipts, validation, account recipient, local date, duplicate and SMTP-failure protection.\n";
+echo "PASS: generic payment receipts, stored notes, legacy dates, validation, duplicate and SMTP-failure protection.\n";
