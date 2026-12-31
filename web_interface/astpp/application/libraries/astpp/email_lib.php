@@ -363,6 +363,23 @@ class email_lib {
 		$this->CI->email->bcc($this->company_copy_email);
 	}
 
+	private function framed_message() {
+		$body = nl2br($this->message);
+		// Preserve custom full-page templates rather than nesting HTML documents.
+		if (preg_match('/<!doctype\s+html\b|<html\b/i', $body)) return $body;
+		$logo_path = FCPATH . 'assets/images/mail-logo.png';
+		$logo_cid = '';
+		if (is_readable($logo_path)) {
+			$this->CI->email->attach($logo_path, 'inline');
+			$logo_cid = rawurlencode(basename($logo_path)) . '@astpp.local';
+		}
+		return $this->CI->load->view('emails/wrapper', array(
+			'subject' => $this->subject, 'body' => $body,
+			'company_name' => $this->company_name, 'logo_cid' => $logo_cid,
+			'contact_email' => filter_var($this->company_copy_email, FILTER_VALIDATE_EMAIL) ? $this->company_copy_email : ''
+		), true);
+	}
+
 	function send_notifications_email($template_type, $details, $detail_type = '', $attachment = '', $resend = 0, $mass_mail = 0, $brodcast = 0) {
 
 		$history_id = "";
@@ -408,8 +425,7 @@ class email_lib {
 				$this->CI->email->subject ( $this->subject );
 				// $this->CI->email->subject ( $this->subject );
 				$this->CI->email->set_mailtype ( "html" );
-				$this->message = nl2br($this->message);
-				$this->CI->email->message ( $this->message );
+				$this->CI->email->message ( $this->framed_message() );
 				if ($attachment != "") {
 					$attac_exp = explode ( ",", $attachment );
 					foreach ( $attac_exp as $key => $value ) {
@@ -453,8 +469,8 @@ class email_lib {
 				$this->CI->email->to ( $this->to );
 				$this->bcc_company();
 				$this->CI->email->subject ( $this->subject );
-				$this->message = nl2br($this->message);
-				$this->CI->email->message ( $this->message );
+				$this->CI->email->set_mailtype ( "html" );
+				$this->CI->email->message ( $this->framed_message() );
 				$this->CI->email->sms_body ( $this->sms_body );
 				$this->CI->email->to_number ( $this->to_number );
 				$this->CI->email->send ();

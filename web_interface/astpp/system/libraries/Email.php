@@ -1144,6 +1144,10 @@ class CI_Email {
 			$h .= "Content-type: ".$ctype."; ";
 			$h .= "name=\"".$basename."\"".$this->newline;
 			$h .= "Content-Disposition: ".$this->_attach_disp[$i].";".$this->newline;
+			if ($this->_attach_disp[$i] === 'inline')
+			{
+				$h .= "Content-ID: <".rawurlencode($basename)."@astpp.local>".$this->newline;
+			}
 			$h .= "Content-Transfer-Encoding: base64".$this->newline;
 
 			$attachment[$z++] = $h;
